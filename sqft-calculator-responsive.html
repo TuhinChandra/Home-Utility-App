@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sqft & Sq Inch Cost Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 16px;
+      padding-bottom: 140px;
+      color: #1c1e21;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #111;
+    }
+    .table-wrapper {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background-color: #f8f9fa;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #444;
+    }
+    .dim-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 0 8px;
+      width: 100%;
+    }
+    .input-wrap:focus-within {
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
+    }
+    input[type="number"] {
+      width: 55px;
+      padding: 8px 2px;
+      border: none;
+      outline: none;
+      font-size: 16px; /* Prevents iOS/Android auto-zoom */
+      background: transparent;
+      width: 100%;
+    }
+    .unit-label {
+      font-size: 0.8rem;
+      color: #666;
+      font-weight: 500;
+      user-select: none;
+    }
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .row-total {
+      font-weight: 700;
+      color: #0d6efd;
+    }
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background-color 0.15s;
+    }
+    .btn-add {
+      background-color: #0d6efd;
+      color: white;
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-add:hover, .btn-add:active {
+      background-color: #0b5ed7;
+    }
+    .btn-remove {
+      background-color: #fee2e2;
+      color: #dc2626;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .btn-remove:hover, .btn-remove:active {
+      background-color: #fecaca;
+    }
+    tfoot td {
+      font-weight: bold;
+      font-size: 1.05rem;
+      background-color: #f8f9fa;
+    }
+    .text-right {
+      text-align: right;
+    }
+    .mobile-summary-bar {
+      display: none;
+    }
+    .row-header-mobile {
+      display: none;
+    }
+
+    /* Mobile & Tablet Card Layout */
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+        padding-bottom: 135px;
+      }
+      .table-wrapper {
+        background: transparent;
+        padding: 0;
+        box-shadow: none;
+      }
+      table, thead, tbody, tr, td {
+        display: block;
+        width: 100%;
+      }
+      thead, tfoot {
+        display: none;
+      }
+      tbody tr {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+      }
+      .row-header-mobile {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f0f0f0;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #555;
+      }
+      td {
+        border: none;
+        padding: 6px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #555;
+        flex-shrink: 0;
+        width: 95px;
+      }
+      td.action-cell {
+        display: none;
+      }
+      .dim-group {
+        flex: 1;
+      }
+      .rate-wrap {
+        flex: 1;
+      }
+      .num-col {
+        font-size: 0.95rem;
+      }
+      .row-total {
+        font-size: 1.1rem;
+      }
+      .btn-add {
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+        border-radius: 10px;
+      }
+      .mobile-summary-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #1e293b;
+        color: #fff;
+        padding: 12px 16px;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 100;
+      }
+      .summary-areas {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 6px;
+      }
+      .summary-cost {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+      .summary-cost span:last-child {
+        color: #38bdf8;
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h2>Sq. Ft. & Sq. In. Calculator</h2>
+  </header>
+
+  <div class="table-wrapper">
+    <table id="calcTable">
+      <thead>
+        <tr>
+          <th>Length (ft / in)</th>
+          <th>Width (ft / in)</th>
+          <th class="text-right">Area (Sq. Ft.)</th>
+          <th class="text-right">Area (Sq. In.)</th>
+          <th>Per Sqft Rate (₹)</th>
+          <th class="text-right">Total (₹)</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" class="text-right">Grand Total:</td>
+          <td class="num-col" id="totalSqft">0.00</td>
+          <td class="num-col" id="totalSqin">0</td>
+          <td></td>
+          <td class="num-col" id="grandTotal">₹0.00</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <button type="button" class="btn btn-add" onclick="addRow()">+ Add Another Item</button>
+  </div>
+</div>
+
+<!-- Sticky Bottom Bar for Mobile Screens -->
+<div class="mobile-summary-bar">
+  <div class="summary-areas">
+    <span>Total Area: <strong id="mTotalSqft">0.00</strong> sq.ft</span>
+    <span><strong id="mTotalSqin">0</strong> sq.in</span>
+  </div>
+  <div class="summary-cost">
+    <span>Grand Total:</span>
+    <span id="mGrandTotal">₹0.00</span>
+  </div>
+</div>
+
+<script>
+  const tableBody = document.getElementById('tableBody');
+  const totalSqftEl = document.getElementById('totalSqft');
+  const totalSqinEl = document.getElementById('totalSqin');
+  const grandTotalEl = document.getElementById('grandTotal');
+  
+  const mTotalSqftEl = document.getElementById('mTotalSqft');
+  const mTotalSqinEl = document.getElementById('mTotalSqin');
+  const mGrandTotalEl = document.getElementById('mGrandTotal');
+
+  function formatINR(amount) {
+    return '₹' + amount.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function formatNumber(num, decimals) {
+    return num.toLocaleString('en-IN', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function updateRowNumbers() {
+    const rows = tableBody.querySelectorAll('tr');
+    rows.forEach((row, index) => {
+      const label = row.querySelector('.item-index');
+      if (label) label.textContent = `Item #${index + 1}`;
+    });
+  }
+
+  function addRow(lFt = '', lIn = '', wFt = '', wIn = '', rate = '') {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <div class="row-header-mobile">
+        <span class="item-index">Item</span>
+        <button type="button" class="btn btn-remove" onclick="removeRow(this)">Remove</button>
+      </div>
+      <td data-label="Length">
+        <div class="dim-group">
+          <div class="input-wrap">
+            <input type="number" inputmode="decimal" class="l-ft" placeholder="0" min="0" step="any" value="${lFt}" oninput="calculate()">
+            <span class="unit-label">ft</span>
+          </div>
+          <div class="input-wrap">
+            <input type="number" inputmode="decimal" class="l-in" placeholder="0" min="0" max="11.99" step="any" value="${lIn}" oninput="calculate()">
+            <span class="unit-label">in</span>
+          </div>
+        </div>
+      </td>
+      <td data-label="Width">
+        <div class="dim-group">
+          <div class="input-wrap">
+            <input type="number" inputmode="decimal" class="w-ft" placeholder="0" min="0" step="any" value="${wFt}" oninput="calculate()">
+            <span class="unit-label">ft</span>
+          </div>
+          <div class="input-wrap">
+            <input type="number" inputmode="decimal" class="w-in" placeholder="0" min="0" max="11.99" step="any" value="${wIn}" oninput="calculate()">
+            <span class="unit-label">in</span>
+          </div>
+        </div>
+      </td>
+      <td data-label="Area (Sq. Ft.)" class="num-col row-sqft">0.00</td>
+      <td data-label="Area (Sq. In.)" class="num-col row-sqin">0</td>
+      <td data-label="Rate / Sqft">
+        <div class="input-wrap rate-wrap">
+          <span class="unit-label">₹</span>
+          <input type="number" inputmode="decimal" class="rate" placeholder="0" min="0" step="any" value="${rate}" oninput="calculate()">
+        </div>
+      </td>
+      <td data-label="Total" class="num-col row-total">₹0.00</td>
+      <td class="action-cell">
+        <button type="button" class="btn btn-remove" onclick="removeRow(this)">X</button>
+      </td>
+    `;
+    tableBody.appendChild(tr);
+    updateRowNumbers();
+    calculate();
+  }
+
+  function removeRow(btn) {
+    if (tableBody.rows.length > 1) {
+      btn.closest('tr').remove();
+      updateRowNumbers();
+      calculate();
+    } else {
+      alert("At least one item is required.");
+    }
+  }
+
+  function calculate() {
+    let grandTotal = 0;
+    let totalSqft = 0;
+    let totalSqin = 0;
+    const rows = tableBody.querySelectorAll('tr');
+
+    rows.forEach(row => {
+      const lFt = parseFloat(row.querySelector('.l-ft').value) || 0;
+      const lIn = parseFloat(row.querySelector('.l-in').value) || 0;
+      const wFt = parseFloat(row.querySelector('.w-ft').value) || 0;
+      const wIn = parseFloat(row.querySelector('.w-in').value) || 0;
+      const rate = parseFloat(row.querySelector('.rate').value) || 0;
+
+      const totalLengthIn = (lFt * 12) + lIn;
+      const totalWidthIn = (wFt * 12) + wIn;
+      
+      const areaSqin = totalLengthIn * totalWidthIn;
+      const areaSqft = areaSqin / 144;
+      const rowTotal = areaSqft * rate;
+
+      row.querySelector('.row-sqft').textContent = formatNumber(areaSqft, 2);
+      row.querySelector('.row-sqin').textContent = formatNumber(areaSqin, 2).replace(/\.00$/, '');
+      row.querySelector('.row-total').textContent = formatINR(rowTotal);
+
+      totalSqft += areaSqft;
+      totalSqin += areaSqin;
+      grandTotal += rowTotal;
+    });
+
+    const formattedSqft = formatNumber(totalSqft, 2);
+    const formattedSqin = formatNumber(totalSqin, 2).replace(/\.00$/, '');
+    const formattedTotal = formatINR(grandTotal);
+
+    totalSqftEl.textContent = formattedSqft;
+    totalSqinEl.textContent = formattedSqin;
+    grandTotalEl.textContent = formattedTotal;
+
+    mTotalSqftEl.textContent = formattedSqft;
+    mTotalSqinEl.textContent = formattedSqin;
+    mGrandTotalEl.textContent = formattedTotal;
+  }
+
+  addRow(10, 0, 10, 8, 360);
+</script>
+
+</body>
+</html>
